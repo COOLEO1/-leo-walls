@@ -1,5 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">LEO WALLS</string>
-    <string name="wallpaper_description">A moving canvas for your screen.</string>
-</resources>
+<resources><string name="app_name">ChargeScope</string></resources>
