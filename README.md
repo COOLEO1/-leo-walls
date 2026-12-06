@@ -1,27 +1,42 @@
-# LEO WALLS
+# ChargeScope
 
-**Motion, with intention.** A free Android live-wallpaper experience built around a carefully edited visual library and your own videos.
+A lightweight Android battery dashboard built with Kotlin and Jetpack Compose.
 
-## First foundation release
-- Native Android live-wallpaper service using Media3.
-- Import a video from device storage.
-- Silent looping playback while the wallpaper is visible.
-- Pause playback when the wallpaper is not visible.
-- Android 6.0+ baseline, with Android 10 as a primary test target.
-- GitHub Actions debug APK builds.
+ChargeScope reads live battery information from Android's BatteryManager and ACTION_BATTERY_CHANGED broadcast. It starts with a 5,000 mAh capacity preset for the Huawei Y6p.
 
-## Build
-The GitHub Actions workflow builds a debug APK on pushes to `main` and manual workflow dispatches. Download the artifact named `leo-walls-debug` from the completed workflow run.
+## Features
 
-## Device notes
-Android live wallpapers use the platform WallpaperService API. Lock-screen support is manufacturer and software dependent. Huawei EMUI behavior must be tested on physical devices; universal lock-screen support is not claimed.
+- Battery percentage and charging state
+- Charging source: AC, USB, wireless, dock or battery
+- Battery voltage and temperature
+- Instantaneous and average battery current when exposed by the device
+- Battery charge counter when exposed by the device
+- Estimated time to full using measured current and a slowdown buffer above 80%
+- Editable capacity setting, saved locally
+- Custom ChargeScope launcher icon
+- GitHub Actions debug APK build
 
-## Roadmap
-1. Curated, legally licensed online wallpaper library.
-2. Search, collections, favourites and download management.
-3. Per-wallpaper preview and apply flow.
-4. Battery and thermal testing on real devices.
-5. Huawei EMUI compatibility investigation.
+## Technical details
 
-## Media licensing
-Wallpaper media will be added only when it is original, user-contributed, or licensed for the intended hosting and redistribution. App source and wallpaper media may have separate licences.
+- Minimum Android: 6.0 (API 23)
+- Compile / target SDK: 35
+- Kotlin, Jetpack Compose, Android Gradle Plugin 8.7.3
+- Gradle 8.9 and JDK 17
+- No special permissions are needed for these battery readings.
+- Some manufacturers do not expose all current / charge-counter properties. Unsupported readings are shown as unavailable, not zero.
+- The time estimate is approximate. It uses live current and applies a 1.7x buffer to the remaining portion above 80%, where charging commonly slows.
+- Default battery capacity: 5,000 mAh. Change it in the app if needed.
+
+## Build locally
+
+Run `gradle assembleDebug`.
+
+APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+
+## GitHub Actions
+
+Push to `main` or manually run **Build ChargeScope APK** in the Actions tab. Download the `ChargeScope-debug` artifact.
+
+## Personal project
+
+This repository was repurposed from LEO WALLS. The wallpaper implementation has been removed from the active application.
