@@ -36,18 +36,13 @@ class BatteryMonitor(context: Context) {
 
     fun start(onUpdate: (BatteryInfo) -> Unit) {
         listener = onUpdate
-
         if (!receiverRegistered) {
             val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
             lastBatteryIntent = ContextCompat.registerReceiver(
-                appContext,
-                receiver,
-                filter,
-                ContextCompat.RECEIVER_NOT_EXPORTED
+                appContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
             )
             receiverRegistered = true
         }
-
         lastBatteryIntent?.let { publish(it) }
         handler.removeCallbacks(refreshTask)
         handler.post(refreshTask)
@@ -63,8 +58,12 @@ class BatteryMonitor(context: Context) {
         lastBatteryIntent = null
     }
 
-    private fun readProperty(property: Int): Long? = runCatching {
-        batteryManager.getLongProperty(property).takeUnless { it == Long.MIN_VALUE }
+    // Termux uses getIntProperty() for current and charge-counter readings.
+    // getLongProperty() can report these as unavailable on some devices.
+    private fun readIntProperty(property: Int): Long? = runCatching {
+        batteryManager.getIntProperty(property)
+            .takeUnless { it == Int.MIN_VALUE }
+            ?.toLong()
     }.getOrNull()
 
     private fun publish(intent: Intent) {
@@ -79,9 +78,9 @@ class BatteryMonitor(context: Context) {
                 level = percentage,
                 voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0),
                 temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f,
-                currentNowUa = readProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW),
-                currentAverageUa = readProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE),
-                chargeCounterUah = readProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER),
+                currentNowUa = readIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW),
+                currentAverageUa = readIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE),
+                chargeCounterUah = readIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER),
                 plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0),
                 status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, 1),
                 health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, 0)
